@@ -1,23 +1,25 @@
 import { Suspense } from "react";
 import { removeDeviceAction, signOutAction } from "@/app/actions";
 import { AddDeviceForm } from "@/components/add-device-form";
+import { DaikinSection } from "@/components/daikin-section";
 import { DEVICE_KINDS, listDevices } from "@/lib/devices";
 import { requireUser } from "@/lib/session";
 import { getStore } from "@/lib/storage/store";
 
-export default function HomePage() {
+export default function HomePage({ searchParams }: PageProps<"/">) {
   return (
     <main className="container">
       {/* De login lezen gebeurt per bezoek, dus achter een Suspense-grens. */}
       <Suspense fallback={<p className="muted">Laden…</p>}>
-        <Dashboard />
+        <Dashboard searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function Dashboard() {
+async function Dashboard({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const user = await requireUser();
+  const { daikin } = await searchParams;
   const devices = await listDevices(getStore(), user.email);
 
   return (
@@ -31,6 +33,8 @@ async function Dashboard() {
           <button className="button secondary">Afmelden</button>
         </form>
       </header>
+
+      <DaikinSection status={typeof daikin === "string" ? daikin : undefined} />
 
       <section className="card">
         <h2>Mijn toestellen</h2>

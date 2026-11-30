@@ -8,6 +8,7 @@
   --accent: #1f6feb;
   --accent-text: #ffffff;
   --error: #c62828;
+  --success: #2e7d32;
   --radius: 12px;
 }
 
@@ -20,6 +21,7 @@
     --border: #2e343d;
     --accent: #4c8dff;
     --error: #ff6b6b;
+    --success: #66bb6a;
   }
 }
 
@@ -188,4 +190,149 @@ select {
   .form .error {
     grid-column: 1 / -1;
   }
+}
+
+/* --- Warmtepompen --- */
+.success {
+  color: var(--success);
+  margin: 0 0 8px;
+}
+
+.small-text {
+  font-size: 0.85rem;
+}
+
+code {
+  font-size: 0.9em;
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.units {
+  display: grid;
+  gap: 12px;
+}
+
+/* Twee kaarten naast elkaar op een tablet of computer. */
+@media (min-width: 600px) {
+  .units {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+}
+
+.unit {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.unit[aria-busy="true"] {
+  opacity: 0.7;
+}
+
+.unit-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.unit-temps,
+.setpoint {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.setpoint {
+  justify-content: space-between;
+}
+
+.unit-temps > div,
+.setpoint > div {
+  display: grid;
+  text-align: center;
+}
+
+.big {
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.toggle {
+  font: inherit;
+  font-weight: 600;
+  min-width: 64px;
+  min-height: 44px;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.toggle.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  font: inherit;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.setpoint .chip {
+  font-size: 1.4rem;
+  min-width: 56px;
+}
+
+.chip.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.chip:disabled,
+.toggle:disabled {
+  cursor: default;
+}
+
+.chip:disabled:not(.active),
+.toggle:disabled {
+  opacity: 0.5;
+}
+
+.section-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.section-foot > span {
+  flex: 1;
 }
