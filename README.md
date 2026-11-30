@@ -4,10 +4,13 @@ Een webapp om mijn huis te bedienen vanaf pc, iPhone, iPad of MacBook. In de
 eerste fase gaat het om de **warmtepompen** en de **P1-meter** van de digitale
 elektriciteitsmeter.
 
-Wat er nu al is (stap 1, het skelet):
+Wat er nu al is:
 
 - Inloggen met Google (of lokaal met een test-login).
 - Alleen e-mailadressen uit `ALLOWED_EMAILS` krijgen toegang.
+- **Warmtepompen (Daikin):** koppel je Daikin Onecta-account en bedien per
+  toestel aan/uit, modus en gewenste temperatuur. Je ziet ook de binnen- en
+  buitentemperatuur.
 - Een pagina **Mijn toestellen** waar je warmtepompen en P1-meters toevoegt en
   verwijdert. Die lijst wordt bewaard in de databank. Later koppelen we die
   toestellen aan hun echte gegevens.
@@ -56,12 +59,16 @@ Handige commando's:
 | `src/app/page.tsx` | Startpagina: Mijn toestellen |
 | `src/app/login/` | Loginpagina |
 | `src/app/api/auth/[...all]/` | De adressen van Better Auth (Google-login, afmelden) |
+| `src/app/api/daikin/` | Daikin koppelen: `connect` stuurt je naar Daikin, `callback` ontvangt je terug |
+| `src/app/daikin-actions.ts` | Server Actions voor de warmtepompen (knoppen, vernieuwen, ontkoppelen) |
 | `src/app/actions.ts` | Server Actions: wat er gebeurt als je een formulier verstuurt |
 | `src/app/globals.css` | Alle opmaak |
 | `src/components/` | Herbruikbare schermonderdelen die in de browser draaien |
 | `src/lib/config.ts` | Instellingen uit omgevingsvariabelen (test-login, toegelaten e-mails, geheim) |
 | `src/lib/auth.ts`, `session.ts` | Login instellen en de ingelogde gebruiker opvragen |
 | `src/lib/dev-session.ts` | De lokale test-login |
+| `src/lib/daikin/` | Daikin: login (`oauth.ts`), gegevens omzetten en opdrachten (`units.ts`), ophalen en bewaren (`service.ts`) |
+| `src/lib/crypto.ts` | Versleuteling van de Daikin-sleutels in de databank |
 | `src/lib/devices.ts` | Toestellen: controleren, bewaren, teruglezen |
 | `src/lib/storage/` | De databank (Redis of geheugen) en versienummers met migraties |
 | `*.test.ts` | Tests, naast de code die ze testen |
@@ -87,15 +94,27 @@ Handige commando's:
       `https://JOUW-APP.vercel.app/api/auth/callback/google`
       (en voor lokaal testen eventueel `http://localhost:3000/api/auth/callback/google`).
    5. Kopieer de *Client ID* en *Client secret*.
-4. **Omgevingsvariabelen.** In Vercel: *Settings* → *Environment Variables*.
+4. **Daikin-app aanmaken** (om je warmtepompen te bedienen).
+   1. Ga naar het [Daikin-ontwikkelaarsportaal](https://developer.cloud.daikineurope.com)
+      en log in met hetzelfde account als in de Onecta-app.
+   2. Maak een nieuwe app (*My Apps* → *Create*). Geef als redirect-URI
+      `https://JOUW-APP.vercel.app/api/daikin/callback`.
+   3. Noteer de *Client ID* en het *Client secret* (het geheim zie je maar één keer).
+   4. Daikin laat ongeveer 200 opvragingen per dag toe. Daarom haalt de app de
+      toestand hoogstens om de 10 minuten op; "Vernieuwen" kan ten vroegste na
+      een minuut.
+5. **Omgevingsvariabelen.** In Vercel: *Settings* → *Environment Variables*.
    Voeg toe (uitleg staat in `.env.example`):
    - `BETTER_AUTH_SECRET`: maak met `openssl rand -base64 32`
    - `BETTER_AUTH_URL`: `https://JOUW-APP.vercel.app`
    - `GOOGLE_CLIENT_ID` en `GOOGLE_CLIENT_SECRET`
    - `ALLOWED_EMAILS`: je eigen Gmail-adres (meerdere gescheiden door komma's)
-5. **Opnieuw deployen.** *Deployments* → bij de laatste: *Redeploy*. Nieuwe
+   - `DAIKIN_CLIENT_ID` en `DAIKIN_CLIENT_SECRET`
+6. **Opnieuw deployen.** *Deployments* → bij de laatste: *Redeploy*. Nieuwe
    variabelen werken pas na een nieuwe deploy.
-6. Open de app op je iPhone en kies in Safari *Deel* → *Zet op beginscherm*; dan
+7. **Daikin koppelen.** Open de app, klik bij *Warmtepompen* op *Koppel Daikin*
+   en log in bij Daikin. Je komt terug in de app en ziet je toestellen.
+8. Open de app op je iPhone en kies in Safari *Deel* → *Zet op beginscherm*; dan
    opent ze als een gewone app.
 
 Elke pull request krijgt op Vercel automatisch een eigen *preview*-adres. Google

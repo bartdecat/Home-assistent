@@ -33,6 +33,17 @@ bedienen en de P1-meter van de digitale elektriciteitsmeter te volgen.
 - Controleer de login opnieuw in elke Server Action en route (`requireUser()`);
   vertrouw nooit alleen op wat de pagina toont.
 
+## Daikin (warmtepompen)
+
+- Lucht-lucht warmtepompen via de Daikin Onecta-cloud-API (`src/lib/daikin/`).
+- Daglimiet van ongeveer 200 opvragingen: haal de toestand niet vaker op dan
+  `CACHE_MS` (10 min), en pas na een opdracht de bewaarde kopie aan in plaats
+  van alles opnieuw op te halen.
+- De Daikin-sleutels staan versleuteld in Redis (`src/lib/crypto.ts`). Eén
+  koppeling voor het hele huis, gedeeld door alle toegelaten gebruikers.
+- Logica die niets met netwerk te maken heeft (omzetten, opdrachten bouwen)
+  hoort in `units.ts` en krijgt tests.
+
 ## Gegevens
 
 - Alles wordt bewaard als `{ version, data }` (zie `src/lib/storage/versioned.ts`).

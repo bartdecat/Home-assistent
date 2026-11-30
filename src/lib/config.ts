@@ -47,3 +47,12 @@ export function authSecret(env: Env = process.env): string {
   }
   return DEV_SECRET;
 }
+
+/** Daikin-koppeling: nodig zijn een client-id en -geheim van het Daikin-ontwikkelaarsportaal. */
+export function daikinConfig(env: Env = process.env) {
+  const clientId = env.DAIKIN_CLIENT_ID;
+  const clientSecret = env.DAIKIN_CLIENT_SECRET;
+  if (!clientId || !clientSecret) return null;
+  const base = (env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+  return { clientId, clientSecret, redirectUri: `${base}/api/daikin/callback` };
+}
