@@ -14,5 +14,8 @@ export function createRedisStore(url: string, token: string): KeyValueStore {
     async delete(key: string) {
       await redis.del(key);
     },
+    async setIfAbsent<T>(key: string, value: T, ttlSeconds: number) {
+      return (await redis.set(key, value, { nx: true, ex: ttlSeconds })) === "OK";
+    },
   };
 }

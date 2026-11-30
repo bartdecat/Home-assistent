@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { removeDeviceAction, signOutAction } from "@/app/actions";
 import { AddDeviceForm } from "@/components/add-device-form";
 import { DaikinSection } from "@/components/daikin-section";
+import { P1Section } from "@/components/p1-section";
 import { DEVICE_KINDS, listDevices } from "@/lib/devices";
 import { requireUser } from "@/lib/session";
 import { getStore } from "@/lib/storage/store";
@@ -33,6 +34,8 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/">, "searchParams">)
           <button className="button secondary">Afmelden</button>
         </form>
       </header>
+
+      <P1Section />
 
       <DaikinSection status={typeof daikin === "string" ? daikin : undefined} />
 

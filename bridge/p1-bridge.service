@@ -1,0 +1,16 @@
+# systemd-dienst: start de P1-brug automatisch als de Raspberry Pi opstart
+# en herstart ze als ze stopt. Zie bridge/README.md voor de installatie.
+[Unit]
+Description=Home assistent P1-brug
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/p1-bridge.env
+ExecStart=/usr/bin/python3 /opt/p1-bridge/p1_bridge.py
+Restart=always
+RestartSec=10
+DynamicUser=yes
+
+[Install]
+WantedBy=multi-user.target

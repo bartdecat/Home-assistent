@@ -17,6 +17,12 @@ export function createMemoryStore(map: Map<string, string> = sharedMap()): KeyVa
     async delete(key: string) {
       map.delete(key);
     },
+    // Verlopen negeren we hier: de opslag in het geheugen leeft toch maar kort.
+    async setIfAbsent<T>(key: string, value: T) {
+      if (map.has(key)) return false;
+      map.set(key, JSON.stringify(value));
+      return true;
+    },
   };
 }
 
