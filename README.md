@@ -77,7 +77,7 @@ Handige commando's:
 | `bridge/` | De P1-brug voor de Raspberry Pi (Python, zonder extra pakketten) en de installatie-uitleg |
 | `src/lib/crypto.ts` | Versleuteling van de Daikin-sleutels in de databank |
 | `src/lib/devices.ts` | Toestellen: controleren, bewaren, teruglezen |
-| `src/lib/storage/` | De databank (Redis of geheugen) en versienummers met migraties |
+| `src/lib/storage/` | De databank (Redis of geheugen), het voorvoegsel `home-assistent:` voor alle sleutels, en versienummers met migraties |
 | `*.test.ts` | Tests, naast de code die ze testen |
 | `.env.example` | Alle omgevingsvariabelen met uitleg |
 | `CLAUDE.md` | Afspraken voor dit project |
@@ -87,9 +87,20 @@ Handige commando's:
 1. **Project aanmaken.** Ga naar [vercel.com/new](https://vercel.com/new), kies
    de GitHub-repo `Home-assistent` en klik op *Deploy*. De eerste keer mag dat
    mislukken of een foutpagina tonen, want de instellingen hieronder ontbreken nog.
-2. **Databank koppelen.** In het Vercel-project: *Storage* → *Create Database*
-   → kies **Upstash for Redis** (in de Marketplace) → koppel aan dit project.
+2. **Databank koppelen.** In het Vercel-project: *Storage*. Twee mogelijkheden:
+   - **Bestaande databank delen** (bv. die van drankbestelling; het gratis
+     Upstash-plan laat maar één databank toe): kies de bestaande Upstash-databank
+     en klik *Connect Project* → kies `Home-assistent`.
+   - **Nieuwe databank:** *Create Database* → **Upstash for Redis** → koppel aan dit project.
+
    Vercel zet dan zelf `KV_REST_API_URL` en `KV_REST_API_TOKEN` klaar.
+
+   > **Gedeelde databank:** alle sleutels van deze app beginnen met
+   > `home-assistent:` (bv. `home-assistent:p1:latest`). Zo botsen ze nooit met
+   > die van een andere app. Wis daarom nooit de hele databank (`FLUSHDB` of
+   > *Flush* in de Upstash-console): dan ben je ook de gegevens van de andere
+   > app kwijt. Wil je alleen de gegevens van Home assistent bekijken of wissen,
+   > zoek dan in de Upstash-console (*Data Browser*) op `home-assistent:*`.
 3. **Google-login aanmaken.**
    1. Ga naar [Google Cloud Console](https://console.cloud.google.com/) en maak
       een project (bv. "Home assistent").

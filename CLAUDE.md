@@ -27,6 +27,11 @@ bedienen en de P1-meter van de digitale elektriciteitsmeter te volgen.
 - Upstash Redis via `getStore()` uit `src/lib/storage/store.ts`. Zonder
   `KV_REST_API_URL`/`KV_REST_API_TOKEN` valt dit lokaal terug op geheugen; in
   productie is dat een fout.
+- De Upstash-databank is **gedeeld** met de app drankbestelling. `getStore()`
+  zet voor elke sleutel `home-assistent:` (`src/lib/storage/prefixed-store.ts`);
+  gebruik Redis nooit rechtstreeks buiten `getStore()`. Nooit `FLUSHDB`/`FLUSHALL`,
+  en `KEYS`/`SCAN` alleen met het patroon `home-assistent:*`. Verander het
+  voorvoegsel niet (bestaande gegevens worden dan onvindbaar).
 - Lokale test-login alleen als `devLoginEnabled()` (niet productie en geen
   Google-sleutels). Nooit in productie.
 - Toegang alleen voor `ALLOWED_EMAILS`. Leeg in productie = niemand.

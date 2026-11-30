@@ -1,7 +1,12 @@
 import { Redis } from "@upstash/redis";
 import type { KeyValueStore } from "./types";
 
-/** Opslag in Upstash Redis. @upstash/redis zet waarden zelf om van en naar JSON. */
+/**
+ * Opslag in Upstash Redis. @upstash/redis zet waarden zelf om van en naar JSON.
+ * Gebruik dit alleen via getStore(), dat het voorvoegsel toevoegt. De databank
+ * is gedeeld met een andere app: gebruik hier NOOIT FLUSHDB/FLUSHALL, en
+ * KEYS/SCAN alleen met het voorvoegsel "home-assistent:*".
+ */
 export function createRedisStore(url: string, token: string): KeyValueStore {
   const redis = new Redis({ url, token });
   return {
