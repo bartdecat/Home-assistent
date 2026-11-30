@@ -44,6 +44,15 @@ bedienen en de P1-meter van de digitale elektriciteitsmeter te volgen.
 - Logica die niets met netwerk te maken heeft (omzetten, opdrachten bouwen)
   hoort in `units.ts` en krijgt tests.
 
+## P1-meter (HomeWizard)
+
+- De meter is alleen lokaal bereikbaar. De brug (`bridge/p1_bridge.py`, Python
+  zonder extra pakketten, draait op de Raspberry Pi van de eigenaar) POST elke
+  30 s naar `/api/p1` met `Authorization: Bearer P1_BRIDGE_TOKEN`.
+- De app slaat alleen de laatste meting en de beginstand per dag op; let op de
+  gratis limieten van Vercel en Upstash voor je meer opslaat.
+- Vermogen: positief = afname van het net, negatief = injectie.
+
 ## Gegevens
 
 - Alles wordt bewaard als `{ version, data }` (zie `src/lib/storage/versioned.ts`).

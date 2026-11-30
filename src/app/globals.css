@@ -336,3 +336,43 @@ a.button {
 .section-foot > span {
   flex: 1;
 }
+
+/* --- Elektriciteit (P1) --- */
+.power {
+  display: grid;
+  margin: 4px 0 12px;
+}
+
+.power-value {
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.power-value.export {
+  color: var(--success);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 0 0 8px;
+}
+
+@media (min-width: 600px) {
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.stats dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.1rem;
+}

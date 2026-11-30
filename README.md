@@ -8,6 +8,10 @@ Wat er nu al is:
 
 - Inloggen met Google (of lokaal met een test-login).
 - Alleen e-mailadressen uit `ALLOWED_EMAILS` krijgen toegang.
+- **Elektriciteit (HomeWizard P1):** het huidige verbruik of de injectie,
+  wat je vandaag afnam en injecteerde, het lopende kwartier en je maandpiek
+  (capaciteitstarief). De pagina ververst elke 30 seconden. Een kleine brug op
+  de Raspberry Pi stuurt de metingen door (zie [`bridge/README.md`](bridge/README.md)).
 - **Warmtepompen (Daikin):** koppel je Daikin Onecta-account en bedien per
   toestel aan/uit, modus en gewenste temperatuur. Je ziet ook de binnen- en
   buitentemperatuur.
@@ -60,6 +64,7 @@ Handige commando's:
 | `src/app/login/` | Loginpagina |
 | `src/app/api/auth/[...all]/` | De adressen van Better Auth (Google-login, afmelden) |
 | `src/app/api/daikin/` | Daikin koppelen: `connect` stuurt je naar Daikin, `callback` ontvangt je terug |
+| `src/app/api/p1/` | Ontvangt de P1-metingen van de brug (met geheime sleutel) |
 | `src/app/daikin-actions.ts` | Server Actions voor de warmtepompen (knoppen, vernieuwen, ontkoppelen) |
 | `src/app/actions.ts` | Server Actions: wat er gebeurt als je een formulier verstuurt |
 | `src/app/globals.css` | Alle opmaak |
@@ -68,6 +73,8 @@ Handige commando's:
 | `src/lib/auth.ts`, `session.ts` | Login instellen en de ingelogde gebruiker opvragen |
 | `src/lib/dev-session.ts` | De lokale test-login |
 | `src/lib/daikin/` | Daikin: login (`oauth.ts`), gegevens omzetten en opdrachten (`units.ts`), ophalen en bewaren (`service.ts`) |
+| `src/lib/p1/` | P1-metingen controleren (`reading.ts`) en bewaren, verbruik vandaag (`store.ts`) |
+| `bridge/` | De P1-brug voor de Raspberry Pi (Python, zonder extra pakketten) en de installatie-uitleg |
 | `src/lib/crypto.ts` | Versleuteling van de Daikin-sleutels in de databank |
 | `src/lib/devices.ts` | Toestellen: controleren, bewaren, teruglezen |
 | `src/lib/storage/` | De databank (Redis of geheugen) en versienummers met migraties |
@@ -110,11 +117,13 @@ Handige commando's:
    - `GOOGLE_CLIENT_ID` en `GOOGLE_CLIENT_SECRET`
    - `ALLOWED_EMAILS`: je eigen Gmail-adres (meerdere gescheiden door komma's)
    - `DAIKIN_CLIENT_ID` en `DAIKIN_CLIENT_SECRET`
+   - `P1_BRIDGE_TOKEN`: maak met `openssl rand -hex 32`
 6. **Opnieuw deployen.** *Deployments* → bij de laatste: *Redeploy*. Nieuwe
    variabelen werken pas na een nieuwe deploy.
 7. **Daikin koppelen.** Open de app, klik bij *Warmtepompen* op *Koppel Daikin*
    en log in bij Daikin. Je komt terug in de app en ziet je toestellen.
-8. Open de app op je iPhone en kies in Safari *Deel* → *Zet op beginscherm*; dan
+8. **P1-brug installeren** op de Raspberry Pi: volg [`bridge/README.md`](bridge/README.md).
+9. Open de app op je iPhone en kies in Safari *Deel* → *Zet op beginscherm*; dan
    opent ze als een gewone app.
 
 Elke pull request krijgt op Vercel automatisch een eigen *preview*-adres. Google

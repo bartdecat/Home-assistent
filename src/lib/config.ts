@@ -1,3 +1,5 @@
+import { timingSafeEqual } from "node:crypto";
+
 /**
  * Alle instellingen uit omgevingsvariabelen op één plek.
  * De functies krijgen `env` mee, zodat we ze makkelijk kunnen testen.
@@ -55,4 +57,17 @@ export function daikinConfig(env: Env = process.env) {
   if (!clientId || !clientSecret) return null;
   const base = (env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/+$/, "");
   return { clientId, clientSecret, redirectUri: `${base}/api/daikin/callback` };
+}
+
+/**
+ * Klopt de sleutel die de P1-brug meestuurt? Zonder P1_BRIDGE_TOKEN is de
+ * ontvanger uit. Vergelijken in constante tijd, zodat raden niet helpt.
+ */
+export function isValidBridgeToken(authorization: string | null, env: Env = process.env): boolean {
+  const expected = env.P1_BRIDGE_TOKEN;
+  if (!expected || expected.length < 16 || !authorization?.startsWith("Bearer ")) return false;
+  const given = authorization.slice("Bearer ".length);
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
